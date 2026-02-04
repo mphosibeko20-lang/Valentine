@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Lil Train Tracks</title>
+    <style>
+        :root {
+            --overlay: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            /*  */
+            background-image: linear-gradient(var(--overlay), var(--overlay)), url('BG img.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+        }
+
+        img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        h2 { color: #d32f2f; font-size: 1.3rem; margin-bottom: 20px; }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        #noBtn { background-color: #bdbdbd; position: relative; }
+        .hidden { display: none; }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+	<audio id="bgMusic" loop>
+    		<source src="audio baby.mp3" type="audio/mpeg">
+	</audio>
+
+    <div class="container">
+        <div id="content">
+            <img id="mainImage" src="page1.jpg" alt="Memory">
+            <h2 id="mainText">Loading your story...</h2>
+            <div id="buttonArea" class="button-group">
+                <button id="nextBtn" onclick="nextPage()">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        let noCount = 0;
+        const myNumber = "27646831095"; // 
+
+        // 
+        const pages = [
+            { img: "img 1.jpg", text: "sup lil nigga! i hope you're doing well" },
+            { img: "img 2.jpg", text: "i've been thinking...if i'm gonna show you how much i've improved over the past few months, that means putting in more effort in every little 					way. even if it means through my creativity🖌🎨. so for now i'm gonna put the skills i acquired in CAT and on my own to use. i made this little 						website just for you🫵" },
+            { img: "img 3.jpg", text: "you recently told me that you weren't feelin well🤧. i really hope you feel better now" },
+            { img: "img 4.jpg", text: "here's a Big Mac and watermelon fizz for you if you still aren't feeling well🍔🥤" },
+            { img: "img 5.gif", text: "dont worry you can thank me later shawty" },
+            { img: "img 6.jpg", text: "oh and here's a lil rose as well i guess🌹" },
+            { img: "img 7.jpg", text: "entlek wena i still don't understand you🤨. bcoz in the beginning you said you don't like flowers and then out of nowhere you just switched up and then suddenly you like flowers!? but its fine we'll mize that chat for now🤚" },
+            { img: "img 8.jpg", text: "enough of the lil chit chat shawty. lets get down to business🫦" },
+            { img: "img 9.jpg", text: "as you know...i'm a romantic ass nigga" },
+            { img: "img 10.jpg", text: "so imma just pop the question real quick" },
+            // Page Index 10 (The 11th Page)
+            { img: "img 11.jpg", text: "Will you be my Valentine sweerie?", isProposal: true }
+        ];
+
+        const yesPath = [
+            { img: "yes 1.jpg", text: "see i knew you'd say yes😝❤️" },
+            { img: "zack.gif", text: "don't worry sweerie you made the right decision. it's pretty hard to say no to me i know😏. i got something really nice planned for us Friday afternoon/night🍾 (that's if you're down)" },
+            { img: "yes 3.jpg", text: "just click the button below to lemme know you're down to be my Valentine and hangout with your boy🩵💜", isFinal: true, choice: "Yes" }
+        ] ;
+
+        const noPath = [
+            { img: "no 1.jpg", text: "tjo! you must really hate me neh💔 you had to chase the no option to be here right now😔" },
+            { img: "no 2.jpg", text: "but it's fine i guess (it's really not shem)" },
+            { img: "no 3.jpg", text: "as long as i go to bed knowing i tried my best...then maybe that's all that matters", isFinal: true, choice: "No" }
+        ];
+
+        function updateUI(pageObj) {
+            document.getElementById('mainImage').src = pageObj.img;
+            document.getElementById('mainText').innerText = pageObj.text;
+            
+            const btnArea = document.getElementById('buttonArea');
+            
+            if (pageObj.isProposal) {
+                btnArea.innerHTML = `
+                    <button id="yesBtn" onclick="choosePath('yes')">YES!</button>
+                    <button id="noBtn" onmouseover="moveNoButton()" onclick="choosePath('no')">No</button>
+                `;
+            } else if (pageObj.isFinal) {
+                const msg = pageObj.choice === "Yes" ? "Yes!!!!😍 i would like to be the Valentine of the most handsome man in the world!" : "No i would not like to be the Valentine of the most handsome nigga in the world";
+                btnArea.innerHTML = `<button onclick="sendWA('${msg}')">Send to WhatsApp</button>`;
+            } else {
+                btnArea.innerHTML = `<button id="nextBtn" onclick="nextPage()">Next →</button>`;
+            }
+        }
+
+        function nextPage() {
+    // This part plays the music on the first click
+    const music = document.getElementById('bgMusic');
+    if (music.paused) {
+        music.play();
+    }
+
+    currentPage++;
+    if (currentPage < pages.length) {
+        updateUI(pages[currentPage]);
+    }
+}
+
+        function moveNoButton() {
+            if (noCount < 3) {
+                const btn = document.getElementById('noBtn');
+                btn.style.position = 'fixed';
+                btn.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+                btn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+                noCount++;
+            } else {
+                // 
+                document.getElementById('noBtn').style.position = 'static';
+            }
+        }
+
+        function choosePath(choice) {
+            currentPage = 0; // Reset index for the new array
+            window.activePath = choice === 'yes' ? yesPath : noPath;
+            updateUI(window.activePath[0]);
+            
+            // Override next button to follow the new path
+            window.nextPage = function() {
+                currentPage++;
+                updateUI(window.activePath[currentPage]);
+            };
+        }
+
+        function sendWA(msg) {
+            window.location.href = `https://wa.me/${myNumber}?text=${encodeURIComponent(msg)}`;
+        }
+
+        // Initialize first page
+        updateUI(pages[0]);
+    </script>
+</body>
+</html>
